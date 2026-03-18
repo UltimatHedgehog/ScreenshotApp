@@ -1,0 +1,145 @@
+using ScreenshotApp.Models;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Threading.Tasks;
+using System.Windows.Input;
+
+namespace ScreenshotApp.ViewModels
+{
+    public class ScreenshotViewModel : INotifyPropertyChanged
+    {
+        public CaptureOptions Options { get; } = new();
+
+        private string _statusMessage;
+        public string StatusMessage
+        {
+            get => _statusMessage;
+            set
+            {
+                _statusMessage = value;
+                OnPropertyChanged(nameof(StatusMessage));
+            }
+        }
+
+        private bool _isCapturing;
+        public bool IsCapturing
+        {
+            get => _isCapturing;
+            set
+            {
+                _isCapturing = value;
+                OnPropertyChanged(nameof(IsCapturing));
+            }
+        }
+
+        public ICommand CaptureSingleCommand { get; }
+        public ICommand CaptureScrollingCommand { get; }
+        public ICommand CaptureMultiSectionCommand { get; }
+        public ICommand CaptureCombineCommand { get; }
+
+        public ScreenshotViewModel()
+        {
+            CaptureSingleCommand = new RelayCommand(async () => await CaptureSingleAsync(), () => !IsCapturing);
+            CaptureScrollingCommand = new RelayCommand(async () => await CaptureScrollingAsync(), () => !IsCapturing);
+            CaptureMultiSectionCommand = new RelayCommand(async () => await CaptureMultiSectionAsync(), () => !IsCapturing);
+            CaptureCombineCommand = new RelayCommand(async () => await CaptureCombineAsync(), () => !IsCapturing);
+        }
+
+        public async Task CaptureSingleAsync()
+        {
+            try
+            {
+                IsCapturing = true;
+                StatusMessage = "Capturing single screenshot...";
+                
+                var result = await Task.Run(() => SingleCaptureService.Capture(Options));
+                
+                StatusMessage = $"Single screenshot captured: {result.FilePath}";
+                // Here you would typically notify the UI to display the result
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Error capturing single screenshot: {ex.Message}";
+            }
+            finally
+            {
+                IsCapturing = false;
+            }
+        }
+
+        public async Task CaptureScrollingAsync()
+        {
+            try
+            {
+                IsCapturing = true;
+                StatusMessage = "Capturing scrolling screenshot...";
+                
+                var result = await ScrollingCaptureService.CaptureAsync(Options);
+                
+                StatusMessage = $"Scrolling screenshot captured: {result.FilePath}";
+                // Here you would typically notify the UI to display the result
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Error capturing scrolling screenshot: {ex.Message}";
+            }
+            finally
+            {
+                IsCapturing = false;
+            }
+        }
+
+        public async Task CaptureMultiSectionAsync()
+        {
+            try
+            {
+                IsCapturing = true;
+                StatusMessage = "Capturing multi-section screenshot...";
+                
+                // This would require UI interaction to select regions
+                var result = await Task.Run(() => MultiSectionCaptureService.Capture(new List<System.Drawing.Rectangle>(), Options));
+                
+                StatusMessage = $"Multi-section screenshot captured: {result.FilePath}";
+                // Here you would typically notify the UI to display the result
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Error capturing multi-section screenshot: {ex.Message}";
+            }
+            finally
+            {
+                IsCapturing = false;
+            }
+        }
+
+        public async Task CaptureCombineAsync()
+        {
+            try
+            {
+                IsCapturing = true;
+                StatusMessage = "Combining screenshots...";
+                
+                // This would require UI interaction to select screenshots
+                var result = CombineCaptureService.Combine(new List<ScreenshotResult>());
+                
+                StatusMessage = $"Combined screenshots: {result.FilePath}";
+                // Here you would typically notify the UI to display the result
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Error combining screenshots: {ex.Message}";
+            }
+            finally
+            {
+                IsCapturing = false;
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+        protected virtual void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+    }
+}

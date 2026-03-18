@@ -1,0 +1,5 @@
+<UserControl x:Class="ScreenshotApp.UI.Controls.CaptureTriggerControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Button Content="Capture" Padding="20,10" FontSize="14" Click="Button_Click"/>
+</UserControl>

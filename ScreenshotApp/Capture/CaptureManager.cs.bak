@@ -1,0 +1,64 @@
+using System;
+using System.Drawing;
+using System.Threading.Tasks;
+using ScreenshotApp.Capture.Engine;
+using ScreenshotApp.Capture.Modes;
+
+namespace ScreenshotApp.Capture
+{
+    public class CaptureManager
+    {
+        private readonly SingleMode _singleMode;
+        private readonly MultiSectionMode _multiSectionMode;
+        private readonly ScrollingMode _scrollingMode;
+        private readonly CombineMode _combineMode;
+
+        public CaptureManager()
+        {
+            _singleMode = new SingleMode();
+            _multiSectionMode = new MultiSectionMode();
+            _scrollingMode = new ScrollingMode();
+            _combineMode = new CombineMode();
+        }
+
+        public async Task<Bitmap> CaptureSingleAsync(Rectangle bounds)
+        {
+            return await _singleMode.CaptureAsync(bounds);
+        }
+
+        public Bitmap CaptureSingle(Rectangle bounds)
+        {
+            return _singleMode.Capture(bounds);
+        }
+
+        public async Task<Bitmap> CaptureMultiSectionAsync(Rectangle[] bounds)
+        {
+            return await _multiSectionMode.CaptureAsync(bounds);
+        }
+
+        public Bitmap CaptureMultiSection(Rectangle[] bounds)
+        {
+            return _multiSectionMode.Capture(bounds);
+        }
+
+        public async Task<Bitmap> CaptureScrollingAsync(Rectangle bounds)
+        {
+            return await _scrollingMode.CaptureAsync(bounds);
+        }
+
+        public Bitmap CaptureScrolling(Rectangle bounds)
+        {
+            return _scrollingMode.Capture(bounds);
+        }
+
+        public async Task<Bitmap> CombineImagesAsync(Bitmap[] images)
+        {
+            return await _combineMode.CaptureAsync(images);
+        }
+
+        public Bitmap CombineImages(Bitmap[] images)
+        {
+            return _combineMode.Capture(images);
+        }
+    }
+}
