@@ -39,16 +39,35 @@ namespace ScreenshotApp
             imgSinglePreview.Source = ConvertBitmapToSource(result.Image);
         }
 
-        private async void ScrollingCapture_Click(object sender, RoutedEventArgs e)
+        private void ScrollingCapture_Click(object sender, RoutedEventArgs e)
         {
             _vm.Options.CaptureCursor = chkCursorScroll.IsChecked == true;
-            if (!int.TryParse(txtScrollSteps.Text, out int steps) || steps < 1) steps = 5;
 
-            txtGlobalStatus.Text = "Scrolling capture in progress...";
-            var result = await _vm.CaptureScrollingAsync(steps);
-            string path = await SaveAndShowResultAsync(result, "Scrolling");
-            txtScrollStatus.Text = $"Saved: {Path.GetFileName(path)} ({steps} steps)";
-            imgScrollPreview.Source = ConvertBitmapToSource(result.Image);
+            txtGlobalStatus.Text = "🖱️ Click anywhere on the long page/window you want to scroll...";
+
+            // Show picker
+            var picker = new WindowPickerWindow();
+            picker.ShowDialog();
+
+            if (picker.SelectedHwnd == IntPtr.Zero)
+            {
+                txtGlobalStatus.Text = "❌ Selection cancelled";
+                return;
+            }
+
+            txtGlobalStatus.Text = "✅ Window selected! Floating ↓ overlay is now active";
+
+            // Immediately show the overlay (no ViewModel/lambda delay)
+            ScrollingCaptureService.StartInteractive(picker.SelectedHwnd, _vm.Options, result =>
+            {
+                Dispatcher.Invoke(async () =>
+                {
+                    string path = await SaveAndShowResultAsync(result, "Scrolling");
+                    txtScrollStatus.Text = $"✅ Saved {Path.GetFileName(path)} ({result.Source})";
+                    imgScrollPreview.Source = ConvertBitmapToSource(result.Image);
+                    txtGlobalStatus.Text = "🎉 Stitched & saved to Desktop!";
+                });
+            });
         }
 
         private void AddRegion_Click(object sender, RoutedEventArgs e)
